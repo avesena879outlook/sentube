@@ -82,7 +82,7 @@ def train_search(
         scoring="f1_macro",
         cv=cv,
         n_jobs=n_jobs,
-        verbose=2,
+        verbose=1,
         refit=True,
         return_train_score=False,
         error_score="raise",
@@ -164,15 +164,17 @@ def main() -> None:
     )
     mrmr_k = [100] if args.fast else [100, 200, 300, 500]
 
+    # Reuse fitted TF-IDF and mRMR steps across SVM settings in the same CV fold.
+    pipeline_cache = str(ROOT / ".cache" / "svm_gridsearch")
     baseline_pipeline = Pipeline([
         ("tfidf", build_tfidf()),
         ("svm", SVC(class_weight="balanced", decision_function_shape="ovr")),
-    ])
+    ], memory=pipeline_cache)
     mrmr_pipeline = Pipeline([
         ("tfidf", build_tfidf()),
         ("mrmr", MRMRSelector(random_state=RANDOM_STATE)),
         ("svm", SVC(class_weight="balanced", decision_function_shape="ovr")),
-    ])
+    ], memory=pipeline_cache)
     mrmr_grid = [{**parameters, "mrmr__k": mrmr_k} for parameters in svm_grid]
 
     baseline_search, baseline_seconds = train_search(
@@ -199,6 +201,29 @@ def main() -> None:
         "test_weighted_f1", "train_seconds", "predict_seconds",
     ]} for result in results])
     comparison.to_csv(report_dir / f"model_comparison{suffix}.csv", index=False, encoding="utf-8-sig")
+
+    cv_rows = []
+    for params, mean, std in zip(
+        mrmr_search.cv_results_["params"],
+        mrmr_search.cv_results_["mean_test_score"],
+        mrmr_search.cv_results_["std_test_score"],
+        strict=True,
+    ):
+        cv_rows.append({
+            "k": int(params["mrmr__k"]),
+            "cv_macro_f1": float(mean),
+            "cv_std": float(std),
+            "svm_kernel": params["svm__kernel"],
+            "svm_C": params["svm__C"],
+            "svm_gamma": params.get("svm__gamma", ""),
+        })
+    cv_by_k = (
+        pd.DataFrame(cv_rows)
+        .sort_values(["k", "cv_macro_f1"], ascending=[True, False])
+        .drop_duplicates("k")
+        .reset_index(drop=True)
+    )
+    cv_by_k.to_csv(report_dir / f"mrmr_k_search{suffix}.csv", index=False, encoding="utf-8-sig")
 
     selected_indices = mrmr_search.best_estimator_.named_steps["mrmr"].get_support(indices=True)
     feature_names = mrmr_search.best_estimator_.named_steps["tfidf"].get_feature_names_out()
@@ -236,6 +261,7 @@ def main() -> None:
         "test_rows": int(len(test)),
         "train_distribution": y_train.value_counts().to_dict(),
         "test_distribution": y_test.value_counts().to_dict(),
+        "mrmr_cv_by_k": cv_by_k.to_dict(orient="records"),
         "results": [{key: value for key, value in result.items() if key != "prediction"} for result in results],
     }
     (report_dir / f"training_report{suffix}.json").write_text(

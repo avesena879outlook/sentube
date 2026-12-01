@@ -1,0 +1,183 @@
+{
+  "mode": "full",
+  "preliminary": true,
+  "methodology_warning": "313 baris masih berstatus perlu_adjudikasi. Hasil tidak boleh dilaporkan sebagai eksperimen final sebelum status dikonfirmasi.",
+  "random_state": 42,
+  "cv_folds": 10,
+  "train_rows": 1475,
+  "test_rows": 369,
+  "train_distribution": {
+    "negatif": 1062,
+    "netral": 330,
+    "positif": 83
+  },
+  "test_distribution": {
+    "negatif": 266,
+    "netral": 82,
+    "positif": 21
+  },
+  "mrmr_cv_by_k": [
+    {
+      "k": 100,
+      "cv_macro_f1": 0.7530677717980284,
+      "cv_std": 0.037192830568776425,
+      "svm_kernel": "rbf",
+      "svm_C": 1.0,
+      "svm_gamma": "scale"
+    },
+    {
+      "k": 200,
+      "cv_macro_f1": 0.7761872153320756,
+      "cv_std": 0.03415398711820782,
+      "svm_kernel": "rbf",
+      "svm_C": 10.0,
+      "svm_gamma": 0.01
+    },
+    {
+      "k": 300,
+      "cv_macro_f1": 0.7812697453827491,
+      "cv_std": 0.05712144669748708,
+      "svm_kernel": "linear",
+      "svm_C": 0.1,
+      "svm_gamma": ""
+    },
+    {
+      "k": 500,
+      "cv_macro_f1": 0.797545797257126,
+      "cv_std": 0.0330829805721473,
+      "svm_kernel": "rbf",
+      "svm_C": 10.0,
+      "svm_gamma": 0.01
+    }
+  ],
+  "results": [
+    {
+      "model": "SVM tanpa mRMR",
+      "cv_macro_f1": 0.7964129204594336,
+      "test_accuracy": 0.8428184281842819,
+      "test_macro_f1": 0.8102337966672389,
+      "test_weighted_f1": 0.8473860583183696,
+      "train_seconds": 338.19628338600023,
+      "predict_seconds": 30.832788379999784,
+      "best_params": {
+        "svm__C": 1,
+        "svm__kernel": "linear"
+      },
+      "classification_report": {
+        "negatif": {
+          "precision": 0.9233870967741935,
+          "recall": 0.8609022556390977,
+          "f1-score": 0.8910505836575876,
+          "support": 266.0
+        },
+        "netral": {
+          "precision": 0.6435643564356436,
+          "recall": 0.7926829268292683,
+          "f1-score": 0.7103825136612022,
+          "support": 82.0
+        },
+        "positif": {
+          "precision": 0.85,
+          "recall": 0.8095238095238095,
+          "f1-score": 0.8292682926829268,
+          "support": 21.0
+        },
+        "accuracy": 0.8428184281842819,
+        "macro avg": {
+          "precision": 0.8056504844032791,
+          "recall": 0.8210363306640586,
+          "f1-score": 0.8102337966672389,
+          "support": 369.0
+        },
+        "weighted avg": {
+          "precision": 0.8570277641454153,
+          "recall": 0.8428184281842819,
+          "f1-score": 0.8473860583183696,
+          "support": 369.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          229,
+          34,
+          3
+        ],
+        [
+          17,
+          65,
+          0
+        ],
+        [
+          2,
+          2,
+          17
+        ]
+      ]
+    },
+    {
+      "model": "SVM + mRMR",
+      "cv_macro_f1": 0.797545797257126,
+      "test_accuracy": 0.8292682926829268,
+      "test_macro_f1": 0.7791603122342421,
+      "test_weighted_f1": 0.8339258729312823,
+      "train_seconds": 197.48066853599994,
+      "predict_seconds": 0.08597934300041743,
+      "best_params": {
+        "mrmr__k": 500,
+        "svm__C": 10,
+        "svm__gamma": 0.01,
+        "svm__kernel": "rbf"
+      },
+      "classification_report": {
+        "negatif": {
+          "precision": 0.9153225806451613,
+          "recall": 0.8533834586466166,
+          "f1-score": 0.8832684824902723,
+          "support": 266.0
+        },
+        "netral": {
+          "precision": 0.63,
+          "recall": 0.7682926829268293,
+          "f1-score": 0.6923076923076923,
+          "support": 82.0
+        },
+        "positif": {
+          "precision": 0.7619047619047619,
+          "recall": 0.7619047619047619,
+          "f1-score": 0.7619047619047619,
+          "support": 21.0
+        },
+        "accuracy": 0.8292682926829268,
+        "macro avg": {
+          "precision": 0.7690757808499744,
+          "recall": 0.7945269678260692,
+          "f1-score": 0.7791603122342421,
+          "support": 369.0
+        },
+        "weighted avg": {
+          "precision": 0.8431864673485444,
+          "recall": 0.8292682926829268,
+          "f1-score": 0.8339258729312823,
+          "support": 369.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          227,
+          35,
+          4
+        ],
+        [
+          18,
+          63,
+          1
+        ],
+        [
+          3,
+          2,
+          16
+        ]
+      ]
+    }
+  ]
+}

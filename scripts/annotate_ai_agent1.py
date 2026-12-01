@@ -15,7 +15,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_FILE = ROOT / "data/processed/anotasi_ux_coretax_anotator_1_3000.csv"
+DEFAULT_FILE = ROOT / "data/processed2/anotasi_ux_coretax_anotator_1_8000.csv"
 VALID_CODES = {"1", "2", "3", "4", "5"}
 
 

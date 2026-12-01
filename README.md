@@ -13,9 +13,21 @@ Buka `http://127.0.0.1:8000`. Dashboard menyediakan analisis satu komentar,
 unggahan CSV, pengambilan komentar YouTube, serta perbandingan prediksi SVM
 baseline dan SVM dengan seleksi fitur mRMR.
 
-Model lokal yang dipakai saat ini adalah `artifacts/svm_baseline_fast.joblib`
-dan `artifacts/svm_mrmr_fast.joblib`. Keduanya masih berstatus preliminary dan
-perlu dilatih ulang setelah adjudikasi label selesai.
+Model lokal yang dipakai saat ini adalah `artifacts/svm_baseline.joblib`
+dan `artifacts/svm_mrmr.joblib` dari pencarian penuh mRMR k=100, 200, 300, 500.
+Laporan metrik tersedia di `reports/training_report.json`. Keduanya masih
+berstatus preliminary dan perlu dilatih ulang setelah adjudikasi label selesai.
+
+Untuk mengukur efisiensi model terpilih secara terpisah dari waktu GridSearch:
+
+```bash
+uv run python scripts/benchmark_final_models.py --repeats 3
+```
+
+Hasilnya tersimpan di `reports/model_efficiency_benchmark.json` dan ditampilkan
+di dashboard bersama Macro-F1, F1 per kelas, jumlah fitur, serta ukuran artefak.
+Benchmark mengulang fit/predict pada split terkunci dalam proses Python baru;
+durasi tidak mencakup pencarian parameter, pemuatan file, atau startup Python.
 
 Editor CSV pada dashboard memakai Papa Parse 5.7.0. Paket dikunci di
 `package-lock.json`, dan berkas browser-nya disimpan di `static/vendor` agar

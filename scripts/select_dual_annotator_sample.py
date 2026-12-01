@@ -18,8 +18,8 @@ DEFAULT_INPUT = ROOT / "data/processed/dataset_coretax_youtube_prelabel_indobert
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/processed")
-    parser.add_argument("--count", type=int, default=3000)
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/processed2")
+    parser.add_argument("--count", type=int, default=8000)
     parser.add_argument("--pilot", type=int, default=100)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

@@ -60,6 +60,7 @@ class SentimentInference:
             "summary_a": summary_a,
             "summary_b": summary_b,
             "details": df_res.to_dict(orient="records"),
+            "mrmr_k": int(self.model_a.named_steps["mrmr"].get_support(indices=True).size),
             "model_status": "preliminary",
         }
 

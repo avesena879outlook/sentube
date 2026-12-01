@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
+from app.config import settings
 from app.ml_pipeline import ml_engine
 from app.services import fetch_youtube_comments, parse_csv_dataset
 
@@ -33,7 +34,16 @@ def load_dashboard_context() -> dict:
         (DATA_DIR / "train_test_split_report.json").read_text(encoding="utf-8")
     )
     training_report = json.loads(
-        (REPORT_DIR / "training_report_fast.json").read_text(encoding="utf-8")
+        (REPORT_DIR / "training_report.json").read_text(encoding="utf-8")
+    )
+    benchmark_path = REPORT_DIR / "model_efficiency_benchmark.json"
+    source_paths = [REPORT_DIR / "training_report.json", settings.MODEL_A_PATH, settings.MODEL_B_PATH]
+    benchmark_current = benchmark_path.exists() and all(
+        path.exists() and benchmark_path.stat().st_mtime >= path.stat().st_mtime
+        for path in source_paths
+    )
+    benchmark = (
+        json.loads(benchmark_path.read_text(encoding="utf-8")) if benchmark_current else None
     )
     comparison = [
         {
@@ -41,12 +51,13 @@ def load_dashboard_context() -> dict:
             "cv_macro_f1": item["cv_macro_f1"],
             "accuracy": item["test_accuracy"],
             "macro_f1": item["test_macro_f1"],
-            "features": "100" if item["model"] == "SVM + mRMR" else "TF-IDF penuh",
+            "features": str(item["best_params"]["mrmr__k"])
+            if item["model"] == "SVM + mRMR" else "TF-IDF penuh",
         }
         for item in training_report["results"]
     ]
     feature_frame = pd.read_csv(
-        REPORT_DIR / "mrmr_selected_features_fast.csv", encoding="utf-8-sig"
+        REPORT_DIR / "mrmr_selected_features.csv", encoding="utf-8-sig"
     )
     distribution = split_report["class_distribution_all"]
     total = split_report["rows_included"]
@@ -67,6 +78,23 @@ def load_dashboard_context() -> dict:
         },
         "models": comparison,
         "best_model": max(comparison, key=lambda item: item["macro_f1"]),
+        "mrmr_k": next(
+            item["best_params"]["mrmr__k"]
+            for item in training_report["results"] if item["model"] == "SVM + mRMR"
+        ),
+        "mrmr_cv_by_k": training_report["mrmr_cv_by_k"],
+        "class_scores": [
+            {
+                "name": item["model"],
+                "negatif": item["classification_report"]["negatif"]["f1-score"],
+                "netral": item["classification_report"]["netral"]["f1-score"],
+                "positif": item["classification_report"]["positif"]["f1-score"],
+            }
+            for item in training_report["results"]
+        ],
+        "efficiency": benchmark["models"] if benchmark else [],
+        "benchmark_repeats": benchmark["repeats"] if benchmark else 0,
+        "benchmark_test_rows": benchmark["test_rows"] if benchmark else 0,
         "features": feature_frame["feature"].head(14).tolist(),
         "model_ready": ml_engine.ready,
         "preliminary": training_report.get("preliminary", True),

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 
-PATH = Path("data/processed/anotasi_ux_coretax_anotator_2_3000.csv")
+PATH = Path("data/processed2/anotasi_ux_coretax_anotator_2_8000.csv")
 BATCH_SIZE = 75
 MAX_WORKERS = 2
 

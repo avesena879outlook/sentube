@@ -15,49 +15,36 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}?v=10" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}?v=12" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script src="{{ url_for('static', path='/vendor/papaparse.min.js') }}"></script>
 </head>
 <body>
     <div class="app-shell">
-        <aside class="sidebar" aria-label="Navigasi utama">
-            <a class="brand" href="#overview" title="SenTube" aria-label="SenTube, ke ringkasan">
-                <span class="brand-mark"><i data-lucide="message-square-text"></i></span>
-                <span class="brand-name">SenTube</span>
-            </a>
-            <nav class="sidebar-nav">
-                <a class="nav-link active" href="#overview" title="Ringkasan" aria-label="Ringkasan"><i data-lucide="layout-dashboard"></i><span>Ringkasan</span></a>
-                <a class="nav-link" href="#analysis" title="Analisis" aria-label="Analisis"><i data-lucide="scan-text"></i><span>Analisis</span></a>
-                <a class="nav-link" href="#models" title="Model" aria-label="Model"><i data-lucide="chart-no-axes-combined"></i><span>Model</span></a>
-                <a class="nav-link" href="#dataset" title="Dataset" aria-label="Dataset"><i data-lucide="database"></i><span>Dataset</span></a>
-            </nav>
-            <div class="sidebar-foot" title="{{ 'Model aktif' if model_ready else 'Model tidak tersedia' }}" aria-label="{{ 'Model aktif' if model_ready else 'Model tidak tersedia' }}">
-                <span class="status-dot {{ 'online' if model_ready else 'offline' }}"></span>
-            </div>
-        </aside>
-
         <main class="main-content">
             <header class="topbar">
-                <div class="topbar-path"><span>Workspace</span><i data-lucide="chevron-right"></i><strong>Dashboard</strong></div>
+                <a class="brand" href="#top" aria-label="SenTube, kembali ke atas">
+                    <span class="brand-mark"><i data-lucide="message-square-text"></i></span>
+                    <span class="brand-name">SenTube<span class="brand-caption">/ UX Research</span></span>
+                </a>
                 <div class="topbar-actions">
                     <span class="topbar-status"><span class="status-dot {{ 'online' if model_ready else 'offline' }}"></span>{{ 'Model aktif' if model_ready else 'Model tidak tersedia' }}</span>
                     <button id="theme-toggle" class="icon-button" type="button" title="Aktifkan mode gelap" aria-label="Aktifkan mode gelap" aria-pressed="false"><i data-lucide="moon"></i></button>
-                    <button class="icon-button" type="button" title="Muat ulang halaman" aria-label="Muat ulang halaman" onclick="window.location.reload()"><i data-lucide="refresh-cw"></i></button>
                 </div>
             </header>
 
-            <div class="page-heading">
-                <div>
-                    <p class="eyebrow">Klasifikasi sentimen Coretax</p>
-                    <h1>Dashboard Analisis</h1>
-                    <p class="page-subtitle">Eksperimen SVM baseline dan SVM dengan seleksi fitur mRMR.</p>
+            <div id="top" class="page-heading">
+                <div class="hero-copy">
+                    <p class="eyebrow">CORETAX / PENGALAMAN PENGGUNA</p>
+                    <h1>Mendengar suara<br><span>pengguna.</span></h1>
+                    <p class="page-subtitle">Jelajahi sentimen komentar Coretax dan bandingkan hasil SVM dengan atau tanpa seleksi fitur mRMR.</p>
+                    <a class="hero-link" href="#analysis">Mulai analisis <i data-lucide="arrow-down-right"></i></a>
                 </div>
-                <span class="phase-badge"><i data-lucide="flask-conical"></i>Eksperimen awal</span>
+                <div class="hero-stamp" aria-hidden="true"><span>01 / 04</span><strong>声</strong><small>Suara pengguna<br>menjadi data.</small></div>
             </div>
 
-            <div class="notice" role="status"><i data-lucide="info"></i><span>Model uji cepat sedang digunakan. Angka evaluasi belum menjadi hasil akhir skripsi.</span></div>
+            <div class="notice" role="status"><i data-lucide="info"></i><span>Pencarian penuh mRMR (k=100, 200, 300, 500) sudah digunakan.{% if preliminary %} Hasil masih sementara sampai status adjudikasi label dikonfirmasi.{% endif %}</span></div>
 
             <section id="overview" class="section-block">
                 <div class="section-heading"><div><p class="eyebrow">01 / Ringkasan</p><h2>Kondisi eksperimen</h2></div><span class="section-note">Split 80:20 <span class="note-divider"></span> seed 42</span></div>
@@ -128,6 +115,24 @@
                     <thead><tr><th scope="col">Model</th><th scope="col">Fitur</th><th scope="col">CV Macro-F1</th><th scope="col">Test accuracy</th><th scope="col">Test Macro-F1</th><th scope="col">Status</th></tr></thead>
                     <tbody>{% for model in models %}<tr class="{{ 'best-model-row' if model.name == best_model.name else '' }}"><th scope="row"><span class="model-name"><span class="model-mark {{ 'recommended' if model.name == best_model.name else 'mrmr' }}"></span><strong>{{ model.name }}</strong></span></th><td>{{ model.features }}</td><td>{{ "%.2f"|format(model.cv_macro_f1 * 100) }}%</td><td>{{ "%.2f"|format(model.accuracy * 100) }}%</td><td class="key-metric"><strong>{{ "%.2f"|format(model.macro_f1 * 100) }}%</strong></td><td><span class="status-pill {{ 'recommended' if model.name == best_model.name else '' }}">{{ 'Terbaik sementara' if model.name == best_model.name else 'Pembanding' }}</span></td></tr>{% endfor %}</tbody>
                 </table></div></div>
+                <div class="comparison-table-heading"><h3>F1 per kelas pada data test</h3><span>Setiap kelas diberi bobot setara dalam Macro-F1</span></div>
+                <div class="table-panel comparison-table-panel"><div class="table-wrap"><table>
+                    <thead><tr><th scope="col">Model</th><th scope="col">Negatif</th><th scope="col">Netral</th><th scope="col">Positif</th></tr></thead>
+                    <tbody>{% for item in class_scores %}<tr><th scope="row">{{ item.name }}</th><td>{{ "%.2f"|format(item.negatif * 100) }}%</td><td>{{ "%.2f"|format(item.netral * 100) }}%</td><td>{{ "%.2f"|format(item.positif * 100) }}%</td></tr>{% endfor %}</tbody>
+                </table></div></div>
+                <div class="comparison-table-heading"><h3>Efisiensi model final</h3><span>Median {{ benchmark_repeats }} pengulangan, tanpa GridSearch</span></div>
+                {% if efficiency %}
+                <div class="table-panel comparison-table-panel"><div class="table-wrap"><table>
+                    <thead><tr><th scope="col">Model</th><th scope="col">Fitur</th><th scope="col">Ukuran artefak</th><th scope="col">Latih ulang</th><th scope="col">Prediksi {{ benchmark_test_rows }} komentar</th><th scope="col">Per komentar</th></tr></thead>
+                    <tbody>{% for item in efficiency %}<tr><th scope="row">{{ item.model }}</th><td>{{ "{:,}".format(item.feature_count) }}</td><td>{{ "%.1f"|format(item.model_size_bytes / 1024) }} KiB</td><td>{{ "%.2f"|format(item.fit_seconds.median) }} dtk</td><td>{{ "%.2f"|format(item.predict_seconds.median) }} dtk</td><td>{{ "%.1f"|format(item.predict_seconds.median * 1000 / benchmark_test_rows) }} ms</td></tr>{% endfor %}</tbody>
+                </table></div></div>
+                <p class="benchmark-note">Waktu mencakup preprocessing, TF-IDF, seleksi fitur (jika ada), dan SVM. Setiap pengulangan memakai proses Python baru; waktu memuat data/model dan pencarian parameter tidak dihitung. Angka dapat berubah pada perangkat lain.</p>
+                {% else %}<p class="benchmark-note">Benchmark model final belum dijalankan.</p>{% endif %}
+                <div class="comparison-table-heading"><h3>Pencarian jumlah fitur mRMR</h3><span>k dipilih dari CV pada data train, bukan dari skor test</span></div>
+                <div class="table-panel comparison-table-panel"><div class="table-wrap"><table>
+                    <thead><tr><th scope="col">Jumlah fitur (k)</th><th scope="col">CV Macro-F1 terbaik</th><th scope="col">Kernel SVM</th><th scope="col">C</th><th scope="col">Gamma</th><th scope="col">Keputusan</th></tr></thead>
+                    <tbody>{% for item in mrmr_cv_by_k %}<tr class="{{ 'best-model-row' if item.k == mrmr_k else '' }}"><th scope="row">{{ item.k }}</th><td class="key-metric"><strong>{{ "%.2f"|format(item.cv_macro_f1 * 100) }}%</strong></td><td>{{ item.svm_kernel }}</td><td>{{ item.svm_C }}</td><td>{{ item.svm_gamma or '—' }}</td><td><span class="status-pill {{ 'recommended' if item.k == mrmr_k else '' }}">{{ 'Terpilih' if item.k == mrmr_k else 'Diuji' }}</span></td></tr>{% endfor %}</tbody>
+                </table></div></div>
             </section>
 
             <section id="dataset" class="section-block">
@@ -137,7 +142,7 @@
                         <div class="distribution-body"><div class="donut-chart" style="--negative: {{ dataset.distribution[0].percentage }}%; --neutral-end: {{ dataset.distribution[0].percentage + dataset.distribution[1].percentage }}%;"><div><strong>{{ "{:,}".format(dataset.total) }}</strong><span>data valid</span></div></div><div class="distribution-list">{% for item in dataset.distribution %}<div class="distribution-row"><div class="distribution-meta"><span class="legend-dot {{ item.label }}"></span><strong>{{ item.label|capitalize }}</strong><span>{{ item.count }} <em>/</em> {{ item.percentage }}%</span></div><div class="progress-track"><span class="progress-fill {{ item.label }}" style="width: {{ item.percentage }}%"></span></div></div>{% endfor %}</div></div>
                         <p class="panel-note">Kelas negatif dominan. Macro-F1 digunakan untuk membaca performa tiap kelas secara lebih seimbang.</p>
                     </div>
-                    <div class="data-panel features-panel"><div class="panel-heading"><div><span class="panel-kicker">SELEKSI FITUR</span><h3>Fitur terpilih mRMR</h3></div><span class="panel-badge">Top 14</span></div><div class="feature-list">{% for feature in features %}<span><b>{{ "%02d"|format(loop.index) }}</b>{{ feature }}</span>{% endfor %}</div><p class="panel-note">Urutan fitur berasal dari model mRMR K=100 pada eksperimen cepat.</p></div>
+                    <div class="data-panel features-panel"><div class="panel-heading"><div><span class="panel-kicker">SELEKSI FITUR</span><h3>Fitur terpilih mRMR</h3></div><span class="panel-badge">Top 14</span></div><div class="feature-list">{% for feature in features %}<span><b>{{ "%02d"|format(loop.index) }}</b>{{ feature }}</span>{% endfor %}</div><p class="panel-note">Urutan fitur berasal dari model mRMR dengan k={{ mrmr_k }} yang terpilih melalui cross-validation.</p></div>
                 </div>
             </section>
             <footer class="page-footer"><span>SenTube <em>/</em> FastAPI <em>/</em> SVM + mRMR</span><span>Data penelitian Coretax</span></footer>
@@ -154,6 +159,6 @@
             <footer class="modal-footer"><span>Perubahan berlaku saat diterapkan.</span><div><button id="cancel-csv-editor" class="secondary-button" type="button">Batal</button><button id="apply-csv-editor" class="primary-button" type="button"><i data-lucide="check"></i>Terapkan perubahan</button></div></footer>
         </div>
     </dialog>
-    <script src="{{ url_for('static', path='/dashboard.js') }}?v=7"></script>
+    <script src="{{ url_for('static', path='/dashboard.js') }}?v=8"></script>
 </body>
 </html>

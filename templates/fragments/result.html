@@ -16,7 +16,7 @@
             {% endfor %}
         </div>
         <div class="prediction-column">
-            <div class="prediction-heading"><span>SVM + mRMR</span><small>100 fitur</small></div>
+            <div class="prediction-heading"><span>SVM + mRMR</span><small>{{ results.mrmr_k }} fitur</small></div>
             {% for label in ['negatif', 'netral', 'positif'] %}
             {% set count = results.summary_a.get(label, 0) %}
             <div class="prediction-stat"><span class="legend-dot {{ label }}"></span><span>{{ label|capitalize }}</span><strong>{{ count }}</strong></div>

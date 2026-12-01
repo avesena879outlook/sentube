@@ -44,11 +44,6 @@
         forms.forEach((form) => form.classList.toggle("hidden", form.dataset.panel !== tab.dataset.tab));
     }));
 
-    const navLinks = [...document.querySelectorAll(".nav-link")];
-    navLinks.forEach((link) => link.addEventListener("click", () => {
-        navLinks.forEach((item) => item.classList.toggle("active", item === link));
-    }));
-
     forms.forEach((form) => form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (form === csvForm && !committed) {
@@ -70,6 +65,9 @@
             resultContainer.className = "";
             resultContainer.innerHTML = await response.text();
             refreshIcons();
+            if (window.matchMedia("(max-width: 1100px)").matches) {
+                resultContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
         } catch (error) {
             resultContainer.className = "";
             const message = document.createElement("p");

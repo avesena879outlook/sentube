@@ -1,0 +1,65 @@
+{
+  "created_at_utc": "2026-10-14T02:52:41.637738+00:00",
+  "method": "Fresh Python process per trial; clone selected pipeline; disable joblib pipeline cache; fit on locked train split; predict locked test split. Times include preprocessing, TF-IDF, optional mRMR, and SVM, but exclude process startup, data/artifact loading, and GridSearch.",
+  "python": "3.12.14",
+  "scikit_learn": "1.6.1",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "logical_cpu_count": 6,
+  "repeats": 3,
+  "train_rows": 1475,
+  "test_rows": 369,
+  "models": [
+    {
+      "model": "SVM tanpa mRMR",
+      "feature_count": 2770,
+      "model_size_bytes": 339400,
+      "test_macro_f1_verified": 0.8102337966672389,
+      "fit_seconds": {
+        "median": 148.63171011600025,
+        "min": 138.47420245899957,
+        "max": 150.0727009889997,
+        "samples": [
+          138.47420245899957,
+          148.63171011600025,
+          150.0727009889997
+        ]
+      },
+      "predict_seconds": {
+        "median": 28.88608459199986,
+        "min": 25.577521794999484,
+        "max": 32.47383471500052,
+        "samples": [
+          25.577521794999484,
+          28.88608459199986,
+          32.47383471500052
+        ]
+      }
+    },
+    {
+      "model": "SVM + mRMR",
+      "feature_count": 500,
+      "model_size_bytes": 297768,
+      "test_macro_f1_verified": 0.7791603122342421,
+      "fit_seconds": {
+        "median": 137.84482819999994,
+        "min": 135.70368582500032,
+        "max": 161.80226378799944,
+        "samples": [
+          137.84482819999994,
+          135.70368582500032,
+          161.80226378799944
+        ]
+      },
+      "predict_seconds": {
+        "median": 30.49307902199962,
+        "min": 29.842900978000216,
+        "max": 31.887977932000467,
+        "samples": [
+          29.842900978000216,
+          30.49307902199962,
+          31.887977932000467
+        ]
+      }
+    }
+  ]
+}
